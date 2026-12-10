@@ -9,6 +9,7 @@ from selenium import webdriver
 from bs4 import BeautifulSoup as bs 
 import pandas as pd
 import argparse
+import re
 
 import time
 
@@ -23,6 +24,8 @@ def find_indices(list_to_check, item_to_find):
     return indices
 
 def stats_to_table_abridged(txt, fn, ln):
+    # Results pages have blank lines (e.g. one right after the filters) that would shift the 5-line chunks
+    txt = [i for i in txt if i != ""]
     txt = [i for i in txt if not i.endswith("3rd")]
     txt = [i for i in txt if not i.endswith("2nd")]
     txt = [i for i in txt if not i.endswith("2th")]
@@ -637,11 +640,11 @@ if __name__ == "__main__":
                     # Now, you can extract the innerHTML from the offset parents
                     links = []
                     for offset_parent in offset_parents:
-                        # Assuming the link is contained within the offset parent's innerHTML
-                        if "href=" in offset_parent:
-                            link = offset_parent.split("href=")[1].split()[0].strip('\'"')
-                            link = link[0:len(link)-2]
-                            links.append(link)
+                        # Pull the athlete's results link out of the row's HTML. Match the whole href
+                        # value rather than trimming characters, since the site reorders tag attributes.
+                        match = re.search(r'href=["\'](https?://[^"\']*/athletes/\d+/results)["\']', offset_parent)
+                        if match:
+                            links.append(match.group(1))
                     # Visit each link to gather information
                     txt = []
                     m = 0
