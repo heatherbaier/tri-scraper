@@ -10,3 +10,13 @@ stats_v2
 __pycache__
 *.csv
 *.xlsx
+
+# Vendored third-party clone (install via req2.txt instead)
+/async_generator/
+# Run logs written by get_stats.py
+/record.txt
+/record_o.txt
+# Generated ranking graphics from instagramGraphic.py
+*_rankings_page*.png
+# Local API credentials (source rtrt.env before running parts_from_api.py)
+*.env

@@ -22,8 +22,11 @@ if __name__ == "__main__":
             df = pd.read_html(url)[1]
         else:
             url = f"{args.url}&page={i}"   
-            df = pd.concat([df, pd.read_html(url)[1]])
+            if len(pd.read_html(url)) > 1:
+                df = pd.concat([df, pd.read_html(url)[1]])
 
 
-    df = df.drop_duplicates(subset = ["Name"])
+    df = df.drop_duplicates(subset = ["Name","Event"])
     df.to_csv("./participants.csv", index = False)
+
+
